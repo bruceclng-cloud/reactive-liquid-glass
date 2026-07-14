@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A dependency-free liquid glass material driven by webpage light.">
+    <title>Reactive Liquid Glass — Environment Light</title>
+    <link rel="stylesheet" href="liquid-glass.css">
+    <script src="liquid-glass.js" defer></script>
+</head>
+<body>
+    <header class="demo-header">
+        <a href="#demo">Reactive Liquid Glass</a>
+        <span class="branch-label">environment-light</span>
+    </header>
+
+    <main id="demo">
+        <section class="demo-section demo-section--night">
+            <div class="demo-copy">
+                <p class="eyebrow">Environment-sensitive optics</p>
+                <h1>Glass that reads the light already on your page.</h1>
+                <p>Scroll slowly. White and near-white surfaces become light sources for the floating glass controls.</p>
+            </div>
+        </section>
+
+        <section class="demo-section demo-section--light" data-liquid-light-surface>
+            <div class="demo-copy demo-copy--dark">
+                <p class="eyebrow">Explicit light surface</p>
+                <h2>This white section illuminates the glass.</h2>
+                <p>Add <code>data-liquid-light-surface</code> when a surface should always contribute light.</p>
+            </div>
+        </section>
+
+        <section class="demo-section demo-section--dusk">
+            <div class="demo-copy">
+                <p class="eyebrow">One material, small controls</p>
+                <h2>The burgundy stays. Only its edge catches the spectrum.</h2>
+                <p>The circular arrow demonstrates a less-transparent version for compact interface controls.</p>
+            </div>
+        </section>
+    </main>
+
+    <aside class="glass-dock" aria-label="Liquid glass examples">
+        <div class="liquid-glass" data-liquid-glass>
+            <span class="liquid-glass__content">Page-lit liquid glass</span>
+        </div>
+        <button class="liquid-glass liquid-glass--burgundy liquid-glass--icon" data-liquid-glass type="button" aria-label="Next example">
+            <span class="liquid-glass__content" aria-hidden="true">→</span>
+        </button>
+    </aside>
+
+    <footer class="demo-footer">By Bruce Ng</footer>
+</body>
+</html>
