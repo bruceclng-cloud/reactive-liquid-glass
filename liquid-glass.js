@@ -11,7 +11,8 @@
     let targetX = currentX;
     let targetY = currentY;
     let lightFrame;
-    let environmentFrame;
+    const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
+    let lastPointer;
 
     const viewportRect = () => ({
         left: window.visualViewport?.offsetLeft ?? 0,
@@ -79,108 +80,72 @@
         }
     };
 
-    const colorLuminance = (red, green, blue) => {
-        const channels = [red, green, blue].map((channel) => {
-            const value = channel / 255;
-            return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-        });
-
-        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
-    };
-
-    const colorsFromStyle = (value) => Array.from(value.matchAll(/rgba?\(([^)]+)\)/g), (match) => {
-        const channels = match[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
-        if (channels.length < 3 || channels.some((channel) => !Number.isFinite(channel))) {
-            return null;
-        }
-
-        return {
-            luminance: colorLuminance(channels[0], channels[1], channels[2]),
-            alpha: channels[3] ?? 1
-        };
-    }).filter(Boolean);
-
-    const surfaceLuminance = (element) => {
-        const style = window.getComputedStyle(element);
-        if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) <= 0.01) {
-            return null;
-        }
-
-        if (element.hasAttribute('data-liquid-light-surface')) {
-            return 1;
-        }
-
-        if (style.backgroundImage !== 'none') {
-            const gradientColors = colorsFromStyle(style.backgroundImage);
-            const totalAlpha = gradientColors.reduce((total, color) => total + color.alpha, 0);
-            if (totalAlpha > 0) {
-                return gradientColors.reduce((total, color) => total + color.luminance * color.alpha, 0) / totalAlpha;
-            }
-        }
-
-        const backgroundColor = colorsFromStyle(style.backgroundColor)[0];
-        if (!backgroundColor || backgroundColor.alpha < 0.15) {
-            return null;
-        }
-
-        return backgroundColor.luminance * backgroundColor.alpha;
-    };
-
-    const findEnvironmentalLight = () => {
+    const setLightFromCoordinates = (clientX, clientY) => {
         const viewport = viewportRect();
         if (viewport.width <= 0 || viewport.height <= 0) {
-            return { x: 28, y: -8 };
+            return;
         }
 
-        let weightedX = 0;
-        let weightedY = 0;
-        let totalWeight = 0;
-        const surfaces = new Set(document.querySelectorAll('[data-liquid-light-surface], main > section, main > div'));
-
-        surfaces.forEach((surface) => {
-            const luminance = surfaceLuminance(surface);
-            if (luminance === null || luminance < 0.72) {
-                return;
-            }
-
-            const rect = surface.getBoundingClientRect();
-            const visibleLeft = Math.max(rect.left, viewport.left);
-            const visibleTop = Math.max(rect.top, viewport.top);
-            const visibleRight = Math.min(rect.right, viewport.left + viewport.width);
-            const visibleBottom = Math.min(rect.bottom, viewport.top + viewport.height);
-            if (visibleRight <= visibleLeft || visibleBottom <= visibleTop) {
-                return;
-            }
-
-            const visibleArea = (visibleRight - visibleLeft) * (visibleBottom - visibleTop);
-            const brightness = 0.2 + ((luminance - 0.72) / 0.28) ** 1.4;
-            const weight = visibleArea * brightness;
-            weightedX += ((visibleLeft + visibleRight) / 2 - viewport.left) / viewport.width * 100 * weight;
-            weightedY += ((visibleTop + visibleBottom) / 2 - viewport.top) / viewport.height * 100 * weight;
-            totalWeight += weight;
-        });
-
-        return totalWeight === 0
-            ? { x: 28, y: -8 }
-            : { x: weightedX / totalWeight, y: weightedY / totalWeight };
+        setLightTarget(
+            (clientX - viewport.left) / viewport.width * 100,
+            (clientY - viewport.top) / viewport.height * 100
+        );
     };
 
-    const updateEnvironmentalLight = () => {
-        environmentFrame = undefined;
-        const source = findEnvironmentalLight();
-        setLightTarget(source.x, source.y);
+    const setLightFromPointer = (event) => {
+        if (event.pointerType === 'touch') {
+            return;
+        }
+
+        lastPointer = { x: event.clientX, y: event.clientY };
+        setLightFromCoordinates(lastPointer.x, lastPointer.y);
     };
 
-    const scheduleEnvironmentalLight = () => {
-        if (environmentFrame === undefined) {
-            environmentFrame = window.requestAnimationFrame(updateEnvironmentalLight);
+    const resetAmbientLight = () => {
+        lastPointer = undefined;
+        setLightTarget(28, -8);
+    };
+
+    const refreshPointerLight = () => {
+        if (lastPointer) {
+            setLightFromCoordinates(lastPointer.x, lastPointer.y);
+            return;
+        }
+
+        applyLight();
+    };
+
+    const handlePointerExit = (event) => {
+        if (event.pointerType !== 'touch' && !event.relatedTarget) {
+            resetAmbientLight();
         }
     };
 
-    document.addEventListener('scroll', scheduleEnvironmentalLight, { passive: true, capture: true });
-    window.addEventListener('resize', scheduleEnvironmentalLight, { passive: true });
-    window.visualViewport?.addEventListener('scroll', scheduleEnvironmentalLight, { passive: true });
-    window.visualViewport?.addEventListener('resize', scheduleEnvironmentalLight, { passive: true });
-    reducedMotion.addEventListener('change', scheduleEnvironmentalLight);
-    scheduleEnvironmentalLight();
+    const handleVisibilityChange = () => {
+        if (document.hidden) {
+            resetAmbientLight();
+        }
+    };
+
+    const updatePointerListeners = () => {
+        window.removeEventListener('pointermove', setLightFromPointer);
+        window.removeEventListener('pointerout', handlePointerExit);
+        window.removeEventListener('blur', resetAmbientLight);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        if (finePointer.matches) {
+            window.addEventListener('pointermove', setLightFromPointer, { passive: true });
+            window.addEventListener('pointerout', handlePointerExit, { passive: true });
+            window.addEventListener('blur', resetAmbientLight);
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+        }
+        resetAmbientLight();
+    };
+
+    document.addEventListener('scroll', applyLight, { passive: true, capture: true });
+    window.addEventListener('resize', refreshPointerLight, { passive: true });
+    window.visualViewport?.addEventListener('scroll', refreshPointerLight, { passive: true });
+    window.visualViewport?.addEventListener('resize', refreshPointerLight, { passive: true });
+    reducedMotion.addEventListener('change', () => setLightTarget(targetX, targetY));
+    finePointer.addEventListener('change', updatePointerListeners);
+    updatePointerListeners();
 })();

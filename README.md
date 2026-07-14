@@ -1,6 +1,6 @@
 # Reactive Liquid Glass
 
-A small, dependency-free liquid glass material for the web. This branch treats visible white and near-white webpage surfaces as environmental light sources, so the highlight, chromatic rim, and opposing shadow respond to the page itself.
+A small, dependency-free liquid glass material for the web. This branch treats pointer position as the light source, so the highlight, chromatic rim, and opposing shadow travel together across every glass element.
 
 By Bruce Ng.
 
@@ -29,15 +29,11 @@ Copy `liquid-glass.css` and `liquid-glass.js` into your project, load both files
 
 The default `.liquid-glass` is highly transparent. Add `.liquid-glass--burgundy` for a dull-red body that retains the refractive edge, highlight, and directional shadow.
 
-## Environment light
+## Cursor light
 
-The controller automatically considers the backgrounds of `main section` and `main > div` elements. Mark any additional element that should always behave as a bright source:
+The controller maps a fine pointer's viewport position into each glass element. All glass controls therefore share one coherent light source while their local rim angles and shadows remain physically opposed to it.
 
-```html
-<section data-liquid-light-surface>...</section>
-```
-
-Bright CSS colors and gradients are approximated from computed styles and weighted by visible area. Background images and video pixels are not sampled; mark their containing element explicitly when needed.
+Touch and coarse-pointer devices use a stable ambient source. Reduced-motion mode updates the optics immediately without interpolation.
 
 ## CSS variables
 
