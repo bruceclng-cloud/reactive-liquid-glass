@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="liquid-glass.css">
     <script src="liquid-glass.js" defer></script>
 </head>
-<body>
+<body class="demo-page">
     <header class="demo-header">
         <a href="#demo">Reactive Liquid Glass</a>
         <span class="branch-label">environment-light</span>
@@ -23,7 +23,7 @@
             </div>
         </section>
 
-        <section class="demo-section demo-section--light" data-liquid-light-surface>
+        <section class="demo-section demo-section--light" id="light-section" data-liquid-light-surface>
             <div class="demo-copy demo-copy--dark">
                 <p class="eyebrow">Explicit light surface</p>
                 <h2>This white section illuminates the glass.</h2>
@@ -44,9 +44,9 @@
         <div class="liquid-glass" data-liquid-glass>
             <span class="liquid-glass__content">Page-lit liquid glass</span>
         </div>
-        <button class="liquid-glass liquid-glass--burgundy liquid-glass--icon" data-liquid-glass type="button" aria-label="Next example">
+        <a class="liquid-glass liquid-glass--burgundy liquid-glass--icon" data-liquid-glass href="#light-section" aria-label="View the light-surface example">
             <span class="liquid-glass__content" aria-hidden="true">→</span>
-        </button>
+        </a>
     </aside>
 
     <footer class="demo-footer">By Bruce Ng</footer>

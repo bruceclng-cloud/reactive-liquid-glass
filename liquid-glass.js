@@ -101,11 +101,15 @@
     }).filter(Boolean);
 
     const surfaceLuminance = (element) => {
+        const style = window.getComputedStyle(element);
+        if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) <= 0.01) {
+            return null;
+        }
+
         if (element.hasAttribute('data-liquid-light-surface')) {
             return 1;
         }
 
-        const style = window.getComputedStyle(element);
         if (style.backgroundImage !== 'none') {
             const gradientColors = colorsFromStyle(style.backgroundImage);
             const totalAlpha = gradientColors.reduce((total, color) => total + color.alpha, 0);
@@ -131,7 +135,7 @@
         let weightedX = 0;
         let weightedY = 0;
         let totalWeight = 0;
-        const surfaces = new Set(document.querySelectorAll('[data-liquid-light-surface], main section, main > div'));
+        const surfaces = new Set(document.querySelectorAll('[data-liquid-light-surface], main > section, main > div'));
 
         surfaces.forEach((surface) => {
             const luminance = surfaceLuminance(surface);

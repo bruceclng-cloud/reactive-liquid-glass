@@ -9,7 +9,7 @@ By Bruce Ng.
 - `environment-light` — webpage white-content-sensitive lighting. This is the default branch.
 - `cursor-light` — pointer-sensitive lighting using the same visual material.
 
-Both branches use the same markup and CSS API. Only the light-source controller changes.
+Both branches share the reusable markup and CSS API. Only the controller and branch-facing demo copy differ.
 
 ## Use it
 
@@ -41,7 +41,7 @@ Bright CSS colors and gradients are approximated from computed styles and weight
 
 ## CSS variables
 
-JavaScript drives four variables on every `[data-liquid-glass]` element:
+JavaScript drives five custom properties on every `[data-liquid-glass]` element:
 
 - `--light-x` and `--light-y` position the caustic and rim highlight.
 - `--rim-angle` rotates the spectral edge.
